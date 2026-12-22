@@ -132,7 +132,7 @@ def helper(tmp_path):
     root.mkdir()
     src = HELPER.read_text(encoding="utf-8")
     src = src.replace("P=/opt/latochan/persona.md", f"P={root}/persona.md").replace("D=/opt/latochan/personas", f"D={root}/personas")
-    src = src.replace("-o latochan -g latochan ", "")               # no latochan user in the test
+    src = src.replace("-o root -g root ", "")                       # the test doesn't run as root
     script = tmp_path / "helper"
     script.write_text(src, encoding="utf-8")
     (root / "persona.md").write_text("USUAL\n", encoding="utf-8")

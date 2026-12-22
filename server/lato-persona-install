@@ -1,0 +1,93 @@
+#!/bin/bash
+# LatoChan persona helper (root). Used by LatoDash (Tools -> Persona) and the persona .bat files.
+#   lato-persona-install              stdin becomes her live persona (/opt/latochan/persona.md)
+#   lato-persona-install save SLOT    stdin is saved as persona slot SLOT; if that slot is the live one, she gets it too
+#   lato-persona-install use SLOT     slot SLOT becomes her live persona
+#   lato-persona-install seed         creates the usual slot from the live persona if it doesn't exist yet
+# Slots (the LatoDash persona toggle): "usual" = her usual persona (seeded from the one she had), "alt" = the one being tested.
+# They live in /opt/latochan/personas/<slot>.md (readable by latodash, so LatoDash reads them with cat). The bot only
+# ever reads persona.md, so switching is just a copy: live on her next message, no restart, no bot change.
+# Every overwrite keeps a timestamped .bak-<time> next to the file. Prints the time stamp (and " live" when
+# persona.md changed too). Install on botserver as root-owned, mode 755:
+#   sudo install -o root -g root -m 755 lato-persona-install /usr/local/sbin/lato-persona-install
+set -euo pipefail
+P=/opt/latochan/persona.md
+D=/opt/latochan/personas
+MAX=262144
+ts=$(date +%F-%H%M%S)
+
+slot_path() {
+    case "${1:-}" in
+        usual|alt) echo "$D/$1.md" ;;
+        *) echo "unknown persona slot '${1:-}' (usual or alt)" >&2; exit 2 ;;
+    esac
+}
+
+read_stdin() {   # -> temp file path; refuses blank or oversized text
+    local t
+    t=$(mktemp)
+    head -c $((MAX + 1)) > "$t"
+    grep -q '[^[:space:]]' "$t" || { rm -f "$t"; echo "refusing an empty or blank persona" >&2; exit 1; }
+    [ "$(stat -c %s "$t")" -le "$MAX" ] || { rm -f "$t"; echo "persona larger than 256 KB" >&2; exit 1; }
+    echo "$t"
+}
+
+put() {          # put SRC DST: back up DST if it exists, install SRC as DST (root-owned like the rest of /opt/latochan, world-readable)
+    if [ -f "$2" ]; then
+        local b="$2.bak-$ts" n=1
+        while [ -e "$b" ]; do b="$2.bak-$ts-$n"; n=$((n + 1)); done   # two changes in one second: keep both
+        cp -p -- "$2" "$b"
+    fi
+    install -o root -g root -m 644 "$1" "$2"
+}
+
+live_slot() {    # the slot `use` last picked (personas/.live), or usual when none was picked yet
+    local s=""
+    [ -f "$D/.live" ] && s=$(head -c 16 "$D/.live" | tr -dc 'a-z')
+    case "$s" in usual|alt) echo "$s" ;; *) echo usual ;; esac
+}
+
+seed() {
+    install -d -o root -g root -m 755 "$D"
+    if [ ! -f "$D/usual.md" ] && [ -f "$P" ]; then
+        install -o root -g root -m 644 "$P" "$D/usual.md"
+        echo "seeded the usual slot from $P" >&2
+    fi
+}
+
+case "${1:-}" in
+    "")
+        t=$(read_stdin); trap 'rm -f "$t"' EXIT
+        put "$t" "$P"
+        echo "$ts live"
+        ;;
+    save)
+        S=$(slot_path "${2:-}")
+        t=$(read_stdin); trap 'rm -f "$t"' EXIT
+        seed
+        live=""
+        # saving the slot she's on changes her too. "On" = the slot `use` last picked (personas/.live) whose text
+        # is still what persona.md holds; with no record yet, only usual (the seed) counts. Never guessed from
+        # content alone: usual, alt and persona.md can all be identical (alt starts as a copy of usual).
+        if [ -f "$S" ] && [ -f "$P" ] && cmp -s -- "$S" "$P" && [ "$(live_slot)" = "$2" ]; then live=1; fi
+        put "$t" "$S"
+        if [ -n "$live" ]; then put "$t" "$P"; echo "$ts live"; else echo "$ts"; fi
+        ;;
+    use)
+        S=$(slot_path "${2:-}")
+        seed
+        [ -f "$S" ] && grep -q '[^[:space:]]' "$S" || { echo "the ${2} persona slot is empty: save it first" >&2; exit 1; }
+        if ! { [ -f "$P" ] && cmp -s -- "$S" "$P"; }; then put "$S" "$P"; fi
+        m=$(mktemp); printf '%s\n' "$2" > "$m"                     # record what she's on now (personas/.live)
+        install -o root -g root -m 644 "$m" "$D/.live"; rm -f "$m"
+        echo "$ts live"
+        ;;
+    seed)
+        seed
+        echo "$ts"
+        ;;
+    *)
+        echo "usage: lato-persona-install [save usual|alt | use usual|alt | seed]  (persona text on stdin)" >&2
+        exit 2
+        ;;
+esac

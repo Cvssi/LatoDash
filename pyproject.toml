@@ -1,0 +1,22 @@
+[project]
+name = "latodash"
+version = "1.7.1"
+description = "Local web dashboard for the LatoChan LLM server"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py310"
+extend-exclude = ["latodash/vendor"]   # copies of the bot's files
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "SIM"]
+ignore = ["SIM105", "SIM117", "E741"]
+
+[tool.ruff.lint.per-file-ignores]
+"latodash/demo.py" = ["E501", "SIM905"]
+"latodash/journal.py" = ["E501"]
+"tests/*" = ["E501", "B008"]

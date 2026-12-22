@@ -1,0 +1,26 @@
+GROUP = {"id": "dm", "label": "DMs", "help": "Direct messages: she can message friends for you, and answer friends who DM her."}
+SETTINGS = [
+    {"key": "mod_dm", "group": "modules", "label": "DMs", "kind": "bool", "default": False,
+     "help": "She can send DMs when asked and reply to DMs from friends."},
+    {"key": "dm_who", "label": "Who can ask her to DM someone", "kind": "choice", "default": "owner",
+     "choices": ["owner", "trusted", "friends"],
+     "help": "owner = only you; trusted = you + trusted friends; friends = anyone on the friends list."},
+    {"key": "dm_reply", "label": "Answers DMs from friends", "kind": "bool", "default": True,
+     "help": "Off = she only sends DMs when asked and ignores DMs sent to her. Strangers' DMs are always ignored."},
+    {"key": "dm_daily_cap", "label": "DMs per person per day", "kind": "int", "default": 5, "min": 1, "max": 50, "step": 1,
+     "help": "Most DMs she'll send to one person in a day (UK day), so nobody gets spammed."},
+    {"key": "dm_random", "label": "Random DMs", "kind": "bool", "default": False,
+     "help": "Now and then she DMs someone out of the blue (a thought, a question, a check-in, some teasing). "
+             "If they answer, she carries on the conversation like any DM."},
+    {"key": "dm_random_per_week", "label": "Random DMs per week", "kind": "int", "default": 3, "min": 1, "max": 30, "step": 1,
+     "help": "About how many she sends in a week, spread over everyone she may DM. Random timing, inside the hours below."},
+    {"key": "dm_random_who", "label": "Who she may DM at random", "kind": "choice", "default": "friends",
+     "choices": ["owner", "trusted", "friends"],
+     "help": "owner = only you; trusted = you + trusted friends; friends = anyone on the friends list."},
+    {"key": "dm_random_gap_days", "label": "Days between random DMs to one person", "kind": "int", "default": 3,
+     "min": 1, "max": 30, "step": 1, "help": "Nobody gets two random DMs closer together than this."},
+    {"key": "dm_random_from_hour", "label": "Random DMs from", "kind": "int", "default": 10, "min": 0, "max": 23, "step": 1,
+     "unit": "o'clock", "help": "UK time. Quiet hours (Sleep & wake) are respected too."},
+    {"key": "dm_random_to_hour", "label": "Random DMs until", "kind": "int", "default": 22, "min": 0, "max": 23, "step": 1,
+     "unit": "o'clock", "help": ""},
+]

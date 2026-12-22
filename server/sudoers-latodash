@@ -1,0 +1,27 @@
+# Narrow sudo rules for LatoDash, so the dashboard keeps working after the broad
+# /etc/sudoers.d/latochan-setup (NOPASSWD:ALL) rule is removed. Needs server/lato-persona-install
+# installed first. No wildcards: the server runs sudo-rs, which rejects them in arguments.
+# Install on botserver:
+#   sudo visudo -cf sudoers-latodash && sudo install -m 440 sudoers-latodash /etc/sudoers.d/latodash
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl restart latochan.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable --now latochan.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable --now latochan.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl restart ollama.service
+latodash ALL=(root) NOPASSWD: /usr/local/bin/lato-say
+latodash ALL=(root) NOPASSWD: /usr/local/sbin/lato-persona-install
+latodash ALL=(root) NOPASSWD: /usr/local/sbin/lato-set-model
+# Tools -> Brain: which engine runs her (llama.cpp profiles / Ollama; latochan/deploy/engine, the helper checks its arguments)
+latodash ALL=(root) NOPASSWD: /usr/local/sbin/lato-engine-ctl
+latodash ALL=(root) NOPASSWD: /usr/local/sbin/lato-reminders-edit
+# GPU services (Tools -> GPU services, and "Turn LatoChan off + free the GPUs")
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable --now ollama.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable --now ollama.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable --now lato-llm.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable --now lato-llm.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable --now lato-embed.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable --now lato-embed.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable --now comfyui.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable --now comfyui.service
+# Tools -> "Load her model after a reboot" (lato-preload.service; enable/disable only, nothing starts at once)
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl enable lato-preload.service
+latodash ALL=(root) NOPASSWD: /usr/bin/systemctl disable lato-preload.service

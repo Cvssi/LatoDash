@@ -1,0 +1,20 @@
+GROUP = {"id": "activity", "label": "Activity watcher",
+         "help": "She notices what friends play or listen to on Discord and pings them about it. Needs the Presence Intent (see MODULES.md)."}
+SETTINGS = [
+    {"key": "mod_activity", "group": "modules", "label": "Activity watcher", "kind": "bool", "default": False,
+     "help": "She comments on games and Spotify. Needs PRESENCE_INTENT=1 and the Presence Intent switched on in the Discord portal."},
+    {"key": "activity_chance", "label": "Chance she says something", "kind": "int", "default": 35, "min": 0, "max": 100, "step": 5, "unit": "%",
+     "help": "Games: rolled once per person, game and day (a game reopened later that day gets no new roll). Spotify: on each new artist. After the cooldowns."},
+    {"key": "activity_user_cooldown_min", "label": "Per-person cooldown", "kind": "int", "default": 240, "min": 10, "max": 1440, "step": 10, "unit": "min"},
+    {"key": "activity_global_cooldown_min", "label": "Cooldown between any two comments", "kind": "int", "default": 30, "min": 1, "max": 600, "step": 1, "unit": "min"},
+    {"key": "activity_games", "label": "Games", "kind": "bool", "default": True, "help": ""},
+    {"key": "activity_music", "label": "Spotify", "kind": "bool", "default": True, "help": ""},
+    {"key": "activity_ping", "label": "Ping them", "kind": "bool", "default": True, "help": "Off = she mentions their name without a ping."},
+    {"key": "activity_strangers", "label": "Strangers too", "kind": "bool", "default": False, "help": "Off = only you and the friends list."},
+    {"key": "playtime_who", "label": "Who can ask about play time", "kind": "choice", "default": "friends",
+     "choices": ["owner", "trusted", "friends"],
+     "help": "\"lato how long was robin on dota this week\". Told in the main channel, or to the person themselves."},
+    {"key": "activity_keep_days", "label": "Keep play history", "kind": "int", "default": 365, "min": 7, "max": 3650, "step": 1, "unit": "days",
+     "help": "Friends only, never strangers. Anyone can say \"lato stop tracking me\": their history is deleted."},
+    {"key": "activity_quiet", "label": "Respect quiet hours", "kind": "bool", "default": True, "help": "Uses the quiet hours from Sleep & wake."},
+]

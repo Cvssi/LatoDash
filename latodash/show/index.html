@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; media-src blob: mediastream:; connect-src 'self' https://discord.com; base-uri 'none'; form-action 'none'">
+<title>show lato</title>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="show.js"></script>
+</head>
+<body>
+<main>
+  <h1>show lato</h1>
+  <p id="says" role="status">pick the game, window or screen she can watch</p>
+  <button id="go" type="button">share</button>
+  <label id="keeping" hidden><input id="keep" type="checkbox" autocomplete="off"> save these pictures and the window's name on this PC, for testing</label>
+  <video id="seen" muted playsinline hidden></video>
+  <p id="saw" hidden></p>
+  <ul>
+    <li>She gets a small picture every 10 seconds or so, only when something changed. No sound.</li>
+    <li>She sees everything in what you pick, so pick the game's own window, not your whole screen.</li>
+    <li>Pictures are deleted once she's looked, unless that box is ticked. Keep this page open; close it and she stops.</li>
+  </ul>
+</main>
+</body>
+</html>

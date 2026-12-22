@@ -1,0 +1,13 @@
+[Unit]
+Description=Load LatoChan's model a minute after boot (LatoDash Tools switch)
+Wants=ollama.service
+After=ollama.service latochan.service network-online.target
+
+[Service]
+# simple, not oneshot: boot doesn't wait for the minute + the load
+Type=simple
+ExecStart=/usr/local/sbin/lato-preload
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=multi-user.target

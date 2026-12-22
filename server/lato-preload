@@ -1,0 +1,29 @@
+#!/bin/bash
+# Loads LatoChan's model about a minute after boot, so her first reply after a reboot isn't a ~1 min cold load
+# Run by lato-preload.service, which is switched
+# on/off from LatoDash -> Tools -> "Load her model after a reboot" (systemctl enable/disable, nothing runs at once).
+# The model is the one she's on: LLM_MODEL in /etc/latochan.env (set by lato-set-model). Same num_ctx as her
+# requests (NUM_CTX, default 8192), so Ollama doesn't load it a second time when she first talks.
+# Skips if LatoChan or Ollama is switched off. Install: see dashboard/README.md (install -m 755 /usr/local/sbin).
+set -u
+DELAY=${LATO_PRELOAD_DELAY:-60}
+OLLAMA=${OLLAMA_URL:-http://127.0.0.1:11434}
+envval() { sed -n "s/^$1=//p" /etc/latochan.env 2>/dev/null | tr -d "\"'" | tail -1; }
+
+sleep "$DELAY"
+if ! systemctl is-enabled --quiet latochan.service; then echo "LatoChan is switched off: not loading a model"; exit 0; fi
+if ! systemctl is-enabled --quiet ollama.service; then echo "Ollama is switched off: not loading a model"; exit 0; fi
+MODEL=$(envval LLM_MODEL); MODEL=${MODEL:-latochan-orion}
+CTX=$(envval NUM_CTX); CTX=${CTX:-8192}
+case "$MODEL$CTX" in *[!A-Za-z0-9._:/-]*) echo "odd model name or NUM_CTX in /etc/latochan.env: $MODEL $CTX"; exit 1;; esac
+
+for _ in $(seq 1 120); do curl -fs "$OLLAMA/api/version" >/dev/null && break; sleep 2; done
+if curl -fs "$OLLAMA/api/ps" | grep -q "\"name\":\"$MODEL"; then echo "$MODEL is already loaded"; exit 0; fi
+echo "loading $MODEL (num_ctx $CTX)..."
+t=$(date +%s)
+if curl -fsS -m 300 "$OLLAMA/api/generate" \
+     -d "{\"model\":\"$MODEL\",\"keep_alive\":\"24h\",\"options\":{\"num_ctx\":$CTX}}" >/dev/null; then
+  echo "$MODEL loaded in $(( $(date +%s) - t )) s"
+else
+  echo "loading $MODEL failed"; exit 1
+fi
